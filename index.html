@@ -78,36 +78,6 @@
             outline: 2px solid #00a1d6;
         }
 
-        input[type="file"] {
-            display: none;
-        }
-
-        .file-label {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.3s;
-            background: #00a1d6;
-            color: #fff;
-        }
-
-        .file-label:hover {
-            background: #008fb3;
-        }
-
-        .file-name {
-            padding: 10px 15px;
-            color: #999;
-            font-size: 14px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            max-width: 300px;
-        }
-
         button {
             padding: 10px 20px;
             border: none;
@@ -622,7 +592,7 @@
         <div class="player-section">
             <div class="video-wrapper">
                 <video id="videoPlayer" controls>
-                    <source src="" type="video/mp4">
+                    <source src="video.mp4" type="video/mp4">
                     您的浏览器不支持视频播放
                 </video>
             </div>
@@ -631,11 +601,6 @@
                 <div class="input-group">
                     <input type="text" id="chapterTitle" placeholder="输入章节标题...">
                     <button class="btn-mark" id="btnMarkCurrent">标记当前时间为章节</button>
-                </div>
-                <div class="input-group">
-                    <input type="file" id="videoFile" accept="video/*">
-                    <label for="videoFile" class="file-label">选择本地视频</label>
-                    <span class="file-name" id="fileName">未选择文件</span>
                 </div>
                 <div class="progress-bar" id="progressBar">
                     <div class="progress-fill" id="progressFill"></div>
@@ -713,13 +678,11 @@
         let isNotesCollapsed = false;
         let currentNoteId = null;
         let previewNoteId = null;
-        let videoFileName = null;
+        let videoFileName = 'video.mp4';
 
         const videoPlayer = document.getElementById('videoPlayer');
         const chapterTitleInput = document.getElementById('chapterTitle');
         const btnMarkCurrent = document.getElementById('btnMarkCurrent');
-        const videoFileInput = document.getElementById('videoFile');
-        const fileNameDisplay = document.getElementById('fileName');
         const chapterList = document.getElementById('chapterList');
         const chapterCount = document.getElementById('chapterCount');
         const progressFill = document.getElementById('progressFill');
@@ -1131,24 +1094,13 @@
             chapterTitleInput.value = '';
         });
 
-        videoFileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                fileNameDisplay.textContent = file.name;
-                fileNameDisplay.style.color = '#fff';
-                videoFileName = file.name.replace(/[^a-zA-Z0-9_\-.]/g, '_');
-                
-                const url = URL.createObjectURL(file);
-                videoPlayer.src = url;
-                videoPlayer.load();
-                
-                chapters = [];
-                currentChapterIndex = -1;
-                addChapter(0, '开始');
-                
-                loadNotesFromStorage();
-            }
-        });
+        function initializeVideo() {
+            videoPlayer.load();
+            chapters = [];
+            currentChapterIndex = -1;
+            addChapter(0, '开始');
+            loadNotesFromStorage();
+        }
 
         btnToggleChapters.addEventListener('click', () => {
             isChaptersCollapsed = !isChaptersCollapsed;
@@ -1229,8 +1181,7 @@
             renderNoteMarkers();
         });
 
-        addChapter(0, '开始');
-        loadNotesFromStorage();
+        initializeVideo();
     </script>
 </body>
 </html>
